@@ -88,10 +88,16 @@ class AdminController extends Controller
 
     public function userDestroy(User $user)
     {
-        abort_if($user->id === auth()->id() || ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1), 422, 'Admin aktif terakhir tidak boleh dihapus.');
-        abort_if($user->toko()->exists() || $user->pesanan()->exists() || $user->historiStok()->exists(), 422, 'Pengguna masih memiliki data terkait dan tidak dapat dihapus.');
+        if ($user->id === auth()->id()) {
+            return back()->withErrors('Akun admin yang sedang login tidak boleh dihapus.');
+        }
+
+        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
+            return back()->withErrors('Admin aktif terakhir tidak boleh dihapus.');
+        }
+
         $user->delete();
-        return back()->with('ok', 'Pengguna dihapus.');
+        return back()->with('ok', 'Pengguna berhasil dihapus.');
     }
 
     public function categories(Request $r)

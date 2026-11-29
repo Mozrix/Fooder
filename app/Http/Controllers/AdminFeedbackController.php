@@ -28,8 +28,9 @@ class AdminFeedbackController extends Controller
 
         $feedbacks  = $query->paginate(15)->withQueryString();
         $totalBaru  = Feedback::where('status', 'baru')->count();
+        $title      = 'Feedback';
 
-        return view('admin.feedback.index', compact('feedbacks', 'totalBaru'));
+        return view('admin.feedback.index', compact('feedbacks', 'totalBaru', 'title'));
     }
 
     public function show(Feedback $feedback): View
@@ -40,8 +41,9 @@ class AdminFeedbackController extends Controller
         }
 
         $feedback->load('user');
+        $title = 'Detail Feedback';
 
-        return view('admin.feedback.show', compact('feedback'));
+        return view('admin.feedback.show', compact('feedback', 'title'));
     }
 
     public function markRead(Feedback $feedback): RedirectResponse

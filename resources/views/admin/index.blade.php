@@ -63,7 +63,9 @@
                     <td style="text-align:center; white-space:nowrap;">
                         <div class="table-actions">
                             <a href="{{ route('admin.'.$type.'.edit', $item) }}" class="btn-action btn-secondary">Edit</a>
-                            <form style="display:inline; margin:0;" method="post" action="{{ route('admin.'.$type.'.destroy', $item) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data ini?')">
+                            <form style="display:inline; margin:0;" method="post" action="{{ route('admin.'.$type.'.destroy', $item) }}" class="js-confirm-delete"
+                                  data-confirm-title="{{ $type === 'users' ? 'Hapus Akun' : 'Hapus Kategori' }}"
+                                  data-confirm-message="{{ $type === 'users' ? 'Apakah Anda yakin ingin menghapus akun ' . $item->nama . '? Semua data terkait akun ini juga akan ikut terhapus.' : 'Apakah Anda yakin ingin menghapus kategori ' . $item->nama_kategori . '?' }}">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-action danger">Hapus</button>
