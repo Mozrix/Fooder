@@ -42,7 +42,7 @@
         <div class="filter-pills-row">
             <a class="filter-pill {{ !request('status') ? 'active' : '' }}" href="{{ route('seller.pesanan') }}">Semua ({{ $countSemua ?? 0 }})</a>
             <a class="filter-pill {{ request('status') === 'menunggu konfirmasi' ? 'active' : '' }}" href="{{ route('seller.pesanan', ['status' => 'menunggu konfirmasi']) }}">Menunggu ({{ $countMenunggu ?? 0 }})</a>
-            <a class="filter-pill {{ in_array(request('status'), ['diproses', 'diprosses']) ? 'active' : '' }}" href="{{ route('seller.pesanan', ['status' => 'diproses']) }}">Diproses ({{ $countDiproses ?? 0 }})</a>
+            <a class="filter-pill {{ request('status') === 'diproses' ? 'active' : '' }}" href="{{ route('seller.pesanan', ['status' => 'diproses']) }}">Diproses ({{ $countDiproses ?? 0 }})</a>
             <a class="filter-pill {{ request('status') === 'siap diambil' ? 'active' : '' }}" href="{{ route('seller.pesanan', ['status' => 'siap diambil']) }}">Siap Diambil ({{ $countSiap ?? 0 }})</a>
         </div>
     </div>
@@ -93,14 +93,14 @@
                             <td>
                                 @if($status === 'menunggu konfirmasi')
                                     <form method="post" action="{{ route('seller.pesanan.updateStatus', $item) }}" style="display:inline">
-                                        @csrf @method('PATCH') <input type="hidden" name="status" value="diprosses">
+                                        @csrf @method('PATCH') <input type="hidden" name="status" value="diproses">
                                         <button class="btn-action-confirm" type="submit">Proses</button>
                                     </form>
                                     <form method="post" action="{{ route('seller.pesanan.updateStatus', $item) }}" style="display:inline" onsubmit="return confirm('Tolak pesanan ini?')">
                                         @csrf @method('PATCH') <input type="hidden" name="status" value="dibatalkan">
                                         <button class="btn-action-ready" type="submit">Tolak</button>
                                     </form>
-                                @elseif(in_array($status, ['diproses', 'diprosses']))
+                                @elseif($status == 'diproses')
                                     <form method="post" action="{{ route('seller.pesanan.updateStatus', $item) }}">
                                         @csrf @method('PATCH') <input type="hidden" name="status" value="siap diambil">
                                         <button class="btn-action-ready" type="submit">Siap Diambil</button>

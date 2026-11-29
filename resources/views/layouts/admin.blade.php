@@ -174,7 +174,6 @@
         }
         .danger:hover { background: #fecaca; }
         .Sidebar {
-            border-right: 1px solid #eef2f6;
             overflow: hidden;
         }
         .sidebar-top {
@@ -187,7 +186,6 @@
             flex: 1;
             min-height: 0;
             overflow-y: auto;
-            padding-right: 4px;
         }
         .MainWrapper {
             background: var(--color-primary, #ff642f);

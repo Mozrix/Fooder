@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('toko_id')->constrained('toko')->onDelete('cascade');
             $table->string('kode_pesanan')->unique();
             $table->enum('tipe_pesanan', ['walk-in', 'online'])->default('walk-in');
-            $table->enum('status', ['menunggu konfirmasi', 'diprosses', 'siap diambil', 'selesai', 'dibatalkan'])->default('menunggu konfirmasi');
+            $table->enum('status', ['menunggu konfirmasi', 'diproses', 'siap diambil', 'selesai', 'dibatalkan'])->default('menunggu konfirmasi');
             $table->float('total_harga');
             $table->timestamps();
         });

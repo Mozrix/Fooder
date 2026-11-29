@@ -59,7 +59,7 @@ class PesananController extends Controller
         abort_if(!$toko || $pesanan->toko_id !== $toko->id, 403);
 
         $data = $request->validate([
-            'status' => ['required', Rule::in(['diprosses', 'siap diambil', 'selesai', 'dibatalkan'])],
+            'status' => ['required', Rule::in(['diproses', 'siap diambil', 'selesai', 'dibatalkan'])],
         ]);
 
         $pesanan->update(['status' => $data['status']]);
