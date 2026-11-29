@@ -35,6 +35,12 @@
         }
         .admin-orange-container > * {
             width: 100%;
+            min-width: 0;
+        }
+        .admin-orange-container .flash {
+            margin: 0;
+            border-radius: 14px;
+            box-sizing: border-box;
         }
         .card {
             background: #ffffff;
@@ -173,6 +179,65 @@
             transition: background 0.15s ease;
         }
         .danger:hover { background: #fecaca; }
+        .admin-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+        .admin-modal-backdrop.open {
+            display: flex;
+        }
+        .admin-modal {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .admin-modal-icon {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 14px;
+            border-radius: 999px;
+            background: #fee2e2;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .admin-modal-title {
+            margin: 0 0 8px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .admin-modal-message {
+            margin: 0 0 22px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+        .admin-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .admin-modal-actions .btn,
+        .admin-modal-actions .btn-secondary {
+            flex: 1;
+            justify-content: center;
+            height: 40px;
+        }
         .Sidebar {
             overflow: hidden;
         }
@@ -365,6 +430,20 @@
         </div>
     </div>
 
+    <div id="adminConfirmModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle" aria-hidden="true">
+        <div class="admin-modal">
+            <div class="admin-modal-icon">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            </div>
+            <h3 id="adminConfirmTitle" class="admin-modal-title">Konfirmasi Hapus</h3>
+            <p id="adminConfirmMessage" class="admin-modal-message">Apakah Anda yakin ingin menghapus data ini?</p>
+            <div class="admin-modal-actions">
+                <button type="button" id="adminConfirmCancel" class="btn btn-secondary">Batal</button>
+                <button type="button" id="adminConfirmSubmit" class="btn" style="background:#dc2626;">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         document.querySelectorAll('.flash').forEach(function (alert) {
             window.setTimeout(function () {
@@ -391,6 +470,48 @@
                 topbar.classList.toggle('scrolled', window.scrollY > 10);
             }, { passive: true });
         }
+
+        (function () {
+            const modal = document.getElementById('adminConfirmModal');
+            if (!modal) return;
+            const titleEl = document.getElementById('adminConfirmTitle');
+            const msgEl = document.getElementById('adminConfirmMessage');
+            const cancelBtn = document.getElementById('adminConfirmCancel');
+            const submitBtn = document.getElementById('adminConfirmSubmit');
+            let pendingForm = null;
+
+            function closeModal() {
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden', 'true');
+                pendingForm = null;
+            }
+
+            document.querySelectorAll('form.js-confirm-delete').forEach(function (form) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    pendingForm = form;
+                    titleEl.textContent = form.dataset.confirmTitle || 'Konfirmasi Hapus';
+                    msgEl.textContent = form.dataset.confirmMessage || 'Apakah Anda yakin ingin menghapus data ini?';
+                    modal.classList.add('open');
+                    modal.setAttribute('aria-hidden', 'false');
+                });
+            });
+
+            cancelBtn.addEventListener('click', closeModal);
+            submitBtn.addEventListener('click', function () {
+                if (pendingForm) {
+                    const formToSubmit = pendingForm;
+                    pendingForm = null;
+                    formToSubmit.submit();
+                }
+            });
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+            });
+        })();
     </script>
 </body>
 </html>
