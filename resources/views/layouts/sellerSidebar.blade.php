@@ -117,20 +117,6 @@
             </div>
 
             <div class="side-footer">
-                <div class="store-status-card">
-                    <div class="status-info">
-                        <span class="status-dot-green"></span>
-                        <div>
-                            <div class="status-title">Status Toko</div>
-                            <div class="status-state">Buka</div>
-                        </div>
-                    </div>
-                    <label class="switch-toggle" title="Toko Sedang Buka">
-                        <input type="checkbox" checked disabled>
-                        <span class="slider-round"></span>
-                    </label>
-                </div>
-
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn-sidebar-logout">
@@ -152,11 +138,6 @@
                 </div>
 
                 <div class="topbar-right">
-                    <button class="btn-notification" type="button" aria-label="Notifikasi">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="notification-dot"></span>
-                    </button>
-                    <div style="width:1px;height:32px;background:#DCE9FF;"></div>
                     <div class="user-profile-pill">
                         <div class="user-avatar-circle">
                             @if(auth()->user()?->toko?->gambar)

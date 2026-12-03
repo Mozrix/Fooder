@@ -329,7 +329,12 @@ class PesananController extends Controller
         }
 
         try {
-            DB::transaction(function () use ($pesanan) {
+            $hanyaMakananRingan = $pesanan->detailPesanan->isNotEmpty()
+                && $pesanan->detailPesanan->every(
+                    fn ($detail) => $detail->produk?->tipe === 'makanan ringan'
+                );
+
+            DB::transaction(function () use ($pesanan, $hanyaMakananRingan) {
                 foreach ($pesanan->detailPesanan as $detail) {
                     $produk = Produk::lockForUpdate()->find($detail->produk_id);
 
@@ -361,6 +366,10 @@ class PesananController extends Controller
                     'status'            => 'paid',
                 ]);
 
+                if ($hanyaMakananRingan) {
+                    $pesanan->update(['status' => 'siap diambil']);
+                }
+
                 if (!$pesanan->antrian) {
                     $lastQueue = Antrian::whereHas('pesanan', function ($q) use ($pesanan) {
                         $q->where('toko_id', $pesanan->toko_id)
@@ -370,7 +379,10 @@ class PesananController extends Controller
                     Antrian::create([
                         'pesanan_id'    => $pesanan->id,
                         'nomor_antrian' => ((int) $lastQueue) + 1,
+                        'status'        => $hanyaMakananRingan ? 'siap' : 'diproses',
                     ]);
+                } elseif ($hanyaMakananRingan) {
+                    $pesanan->antrian->update(['status' => 'siap']);
                 }
             });
         } catch (\RuntimeException $e) {

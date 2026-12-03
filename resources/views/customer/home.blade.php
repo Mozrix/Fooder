@@ -20,8 +20,6 @@
         <div class="market-hero-art" aria-hidden="true">
             <img src="{{ asset('images/customer-hero-food.png') }}" alt="">
         </div>
-        <div class="market-hero-spark market-hero-spark-one" aria-hidden="true">✦</div>
-        <div class="market-hero-spark market-hero-spark-two" aria-hidden="true">✦</div>
     </section>
 
     @if ($kategori->isNotEmpty())

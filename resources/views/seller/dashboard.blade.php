@@ -205,7 +205,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="selesai">
-                                        <button type="submit" class="btn-action-handover"><i class="fa-solid fa-check"></i> Serahkan</button>
+                                        <button type="submit" class="btn-action-handover"><i class="fa-solid fa-check"></i> Selesai</button>
                                     </form>
                                 @endif
                             </td>
