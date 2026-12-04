@@ -13,9 +13,9 @@
 
     <section class="market-page-heading">
         <div>
-            <span class="market-section-kicker">Simulasi Pembayaran</span>
+            <span class="market-section-kicker">Pembayaran</span>
             <h1>Pembayaran QRIS</h1>
-            <p>Selesaikan simulasi pembayaran agar pesanan segera diteruskan ke <strong>{{ $pesanan->toko->nama_toko ?? 'Penjual' }}</strong>.</p>
+            <p>Selesaikan pembayaran agar pesanan segera diteruskan ke <strong>{{ $pesanan->toko->nama_toko ?? 'Penjual' }}</strong>.</p>
         </div>
     </section>
 
@@ -27,7 +27,7 @@
         </div>
 
         <div class="qris-body">
-            <p class="qris-label">QRIS SIMULASI</p>
+            <p class="qris-label">QRIS</p>
 
             <div class="qris-box">
                 <svg width="190" height="190" viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-label="QR Code Simulasi">
