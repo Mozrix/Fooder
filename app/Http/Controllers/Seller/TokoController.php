@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Seller;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Cloudinary\Cloudinary;
 
 class TokoController extends Controller
 {
@@ -39,10 +39,17 @@ class TokoController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($toko->gambar) {
-                Storage::disk('public')->delete($toko->gambar);
-            }
-            $data['gambar'] = $request->file('gambar')->store('toko', 'public');
+            $cloudinaryUrl = $_ENV['CLOUDINARY_URL'] ?? $_SERVER['CLOUDINARY_URL'] ?? env('CLOUDINARY_URL');
+            $cloudinary = new Cloudinary($cloudinaryUrl);
+
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('gambar')->getRealPath(),
+                [
+                    'folder' => 'fooder/toko',
+                ]
+            );
+
+            $data['gambar'] = $upload['secure_url'];
         }
 
         $toko->update($data);

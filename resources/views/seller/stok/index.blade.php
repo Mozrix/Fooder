@@ -115,9 +115,7 @@
                             id="row-{{ $item->id }}">
                             <td>
                                 <div class="stock-product-cell">
-                                    <img src="{{ $item->gambar ? asset('storage/' . $item->gambar) : '' }}" alt="{{ $item->nama_produk }}" class="stock-thumb-img }}"
-                                         alt="{{ $item->nama_produk }}"
-                                         class="stock-thumb-img">
+                                    <img src="{{ str_starts_with((string) $item->gambar, 'http') ? $item->gambar : asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" class="stock-thumb-img">
                                     <div class="stock-product-info">
                                         <span class="stock-product-name {{ $stok <= 0 ? 'text-muted-striked' : '' }}">
                                             {{ $item->nama_produk }}

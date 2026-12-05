@@ -148,7 +148,7 @@
                     <div class="user-profile-pill">
                         <div class="user-avatar-circle">
                             @if(auth()->user()?->toko?->gambar)
-                                <img src="{{ asset('storage/' . auth()->user()->toko->gambar) }}" alt="Foto toko" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+                                <img src="{{ str_starts_with(auth()->user()->toko->gambar, 'http') ? auth()->user()->toko->gambar : asset('storage/' . auth()->user()->toko->gambar) }}" alt="Foto toko" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
                             @else
                                 <i class="fa-solid fa-user-tie"></i>
                             @endif

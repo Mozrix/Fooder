@@ -57,7 +57,7 @@
                     <article class="market-product-card">
                         <a class="market-product-media" href="{{ route('customer.menu.show', $item->id) }}">
                             @if ($item->gambar)
-                                <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" loading="lazy">
+                                <img src="{{ str_starts_with($item->gambar, 'http') ? $item->gambar : asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" loading="lazy">
                             @else
                                 <span class="market-media-placeholder"><i class="fa-solid fa-bowl-food"></i></span>
                             @endif
@@ -116,7 +116,7 @@
                     <article class="market-store-card">
                         <a class="market-store-image" href="{{ route('customer.toko.show', $store->id) }}">
                             @if ($store->gambar)
-                                <img src="{{ asset('storage/' . $store->gambar) }}" alt="{{ $store->nama_toko }}" loading="lazy">
+                                <img src="{{ str_starts_with($store->gambar, 'http') ? $store->gambar : asset('storage/' . $store->gambar) }}" alt="{{ $store->nama_toko }}" loading="lazy">
                             @else
                                 <span class="market-media-placeholder"><i class="fa-solid fa-store"></i></span>
                             @endif
@@ -137,7 +137,7 @@
                             @foreach ($store->produk->take(3) as $preview)
                                 <a href="{{ route('customer.menu.show', $preview->id) }}" title="{{ $preview->nama_produk }}">
                                     @if ($preview->gambar)
-                                        <img src="{{ asset('storage/' . $preview->gambar) }}" alt="{{ $preview->nama_produk }}" loading="lazy">
+                                        <img src="{{ str_starts_with($preview->gambar, 'http') ? $preview->gambar : asset('storage/' . $preview->gambar) }}" alt="{{ $preview->nama_produk }}" loading="lazy">
                                     @else
                                         <span class="market-media-placeholder"><i class="fa-solid fa-bowl-food"></i></span>
                                     @endif

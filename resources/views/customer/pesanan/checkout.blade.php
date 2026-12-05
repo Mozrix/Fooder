@@ -51,7 +51,7 @@
                         <article class="market-cart-item">
                             <div class="market-cart-item-image">
                                 @if ($item['gambar'])
-                                    <img src="{{ asset('storage/' . $item['gambar']) }}" alt="{{ $item['nama_produk'] }}">
+                                    <img src="{{ str_starts_with($item['gambar'], 'http') ? $item['gambar'] : asset('storage/' . $item['gambar']) }}" alt="{{ $item['nama_produk'] }}">
                                 @else
                                     <span class="market-media-placeholder"><i class="fa-solid fa-bowl-food"></i></span>
                                 @endif

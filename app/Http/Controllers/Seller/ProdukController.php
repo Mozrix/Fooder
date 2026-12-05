@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Produk;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Cloudinary\Cloudinary;
 use Illuminate\Support\Str;
 
 class ProdukController extends Controller
@@ -87,7 +87,17 @@ class ProdukController extends Controller
         $data['kategori_id'] = Kategori::firstOrCreate(['nama_kategori' => $data['tipe']])->id;
 
         if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+            $cloudinaryUrl = $_ENV['CLOUDINARY_URL'] ?? $_SERVER['CLOUDINARY_URL'] ?? env('CLOUDINARY_URL');
+            $cloudinary = new Cloudinary($cloudinaryUrl);
+
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('gambar')->getRealPath(),
+                [
+                    'folder' => 'fooder/toko',
+                ]
+            );
+
+            $data['gambar'] = $upload['secure_url'];
         }
 
         $toko->produk()->create($data);
@@ -136,10 +146,17 @@ class ProdukController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($produk->gambar) {
-                Storage::disk('public')->delete($produk->gambar);
-            }
-            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+            $cloudinaryUrl = $_ENV['CLOUDINARY_URL'] ?? $_SERVER['CLOUDINARY_URL'] ?? env('CLOUDINARY_URL');
+            $cloudinary = new Cloudinary($cloudinaryUrl);
+
+            $upload = $cloudinary->uploadApi()->upload(
+                $request->file('gambar')->getRealPath(),
+                [
+                    'folder' => 'fooder/toko',
+                ]
+            );
+
+            $data['gambar'] = $upload['secure_url'];
         }
 
         $produk->update($data);

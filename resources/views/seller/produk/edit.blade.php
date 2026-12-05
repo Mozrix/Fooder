@@ -14,7 +14,7 @@
         @method('PUT')
 
         <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px">
-            <img src="{{ asset('storage/' . $produk->gambar) }}"
+            <img src="{{ str_starts_with((string) $produk->gambar, 'http') ? $produk->gambar : asset('storage/' . $produk->gambar) }}"
                  alt="{{ $produk->nama_produk }}" style="width:92px;height:92px;border-radius:12px;object-fit:cover;border:1px solid #e2e8f0">
             <div>
                 <label class="form-label-modal" for="gambar">Gambar Produk</label>

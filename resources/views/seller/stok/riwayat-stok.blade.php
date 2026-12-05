@@ -22,7 +22,7 @@
 
     @isset($produk)
         <div class="stock-history-product-card">
-            <img src="{{ $produk->gambar ? asset('storage/' . $produk->gambar) : '' }}" alt="{{ $produk->nama_produk }}" class="stock-thumb-img">
+            <img src="{{ $produk->gambar ? (str_starts_with($produk->gambar, 'http') ? $produk->gambar : asset('storage/' . $produk->gambar)) : '' }}" alt="{{ $produk->nama_produk }}" class="stock-thumb-img">
             <div class="stock-product-info">
                 <span class="stock-product-name">{{ $produk->nama_produk }}</span>
                 <span class="stock-product-tipe">Stok saat ini: <strong>{{ $produk->stok }} porsi</strong></span>

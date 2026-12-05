@@ -116,7 +116,7 @@
                         <tr>
                             <td>
                                 <div class="stock-product-cell">
-                                    <img src="{{ $item->gambar ? asset('storage/' . $item->gambar) : '' }}" alt="{{ $item->nama_produk }}" class="stock-thumb-img">
+                                    <img src="{{ str_starts_with((string) $item->gambar, 'http') ? $item->gambar : asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" class="stock-thumb-img">
                                     <div class="stock-product-info product-table-info">
                                         <span class="stock-product-name">{{ $item->nama_produk }}</span>
                                         <span class="stock-product-tipe">{{ $item->deskripsi ?: 'Tidak ada deskripsi produk.' }}</span>

@@ -14,7 +14,7 @@
     <article class="market-detail-card">
         <div class="market-detail-media">
             @if ($produk->gambar)
-                <img src="{{ asset('storage/' . $produk->gambar) }}" alt="{{ $produk->nama_produk }}">
+                <img src="{{ str_starts_with($produk->gambar, 'http') ? $produk->gambar : asset('storage/' . $produk->gambar) }}" alt="{{ $produk->nama_produk }}">
             @else
                 <span class="market-media-placeholder"><i class="fa-solid fa-bowl-food"></i></span>
             @endif

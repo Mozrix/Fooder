@@ -22,7 +22,7 @@
             <div style="display:flex;align-items:center;gap:18px;margin-bottom:24px">
                 <div style="width:96px;height:96px;border-radius:12px;overflow:hidden;background:#f1f5f9;border:1px solid #e2e8f0">
                     @if($toko->gambar)
-                        <img src="{{ asset('storage/' . $toko->gambar) }}" alt="{{ $toko->nama_toko }}" style="width:100%;height:100%;object-fit:cover">
+                        <img src="{{ str_starts_with($toko->gambar, 'http') ? $toko->gambar : asset('storage/' . $toko->gambar) }}" alt="{{ $toko->nama_toko }}" style="width:100%;height:100%;object-fit:cover">
                     @else
                         <div style="height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:28px">
                             <i class="fa-solid fa-store"></i>

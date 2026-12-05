@@ -36,7 +36,7 @@
                 <article class="market-product-card">
                     <a class="market-product-media" href="{{ route('customer.menu.show', $item->id) }}">
                         @if ($item->gambar)
-                            <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" loading="lazy">
+                            <img src="{{ str_starts_with($item->gambar, 'http') ? $item->gambar : asset('storage/' . $item->gambar) }}" alt="{{ $item->nama_produk }}" loading="lazy">
                         @else
                             <span class="market-media-placeholder"><i class="fa-solid fa-bowl-food"></i></span>
                         @endif
