@@ -50,4 +50,9 @@ class Produk extends Model
     {
         return $this->hasMany(HistoriStok::class);
     }
+
+    public function scopeActiveSeller($query)
+    {
+        return $query->whereHas('toko.user', fn ($q) => $q->where('is_active', true));
+    }
 }

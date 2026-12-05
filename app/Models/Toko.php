@@ -34,4 +34,9 @@ class Toko extends Model
     {
         return $this->hasMany(Pesanan::class);
     }
+
+    public function scopeActiveSeller($query)
+    {
+        return $query->whereHas('user', fn ($q) => $q->where('is_active', true));
+    }
 }
