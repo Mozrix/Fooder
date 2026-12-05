@@ -21,6 +21,24 @@ class CustomerFeedbackTest extends TestCase
             ->assertSee('Feedback');
     }
 
+    public function test_protected_pages_are_not_cached_by_the_browser(): void
+    {
+        $protectedRoutes = [
+            'customer' => 'customer.feedback.create',
+            'seller' => 'seller.dashboard',
+            'admin' => 'admin.dashboard',
+        ];
+
+        foreach ($protectedRoutes as $role => $routeName) {
+            $response = $this->actingAs($this->createUser($role))->get(route($routeName));
+
+            $response->assertOk();
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $this->assertSame('no-cache', $response->headers->get('Pragma'));
+            $this->assertSame('0', $response->headers->get('Expires'));
+        }
+    }
+
     public function test_customer_feedback_is_saved_for_admin_follow_up(): void
     {
         $customer = $this->createUser('customer');

@@ -52,7 +52,9 @@ class UserController extends Controller
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($kredensial, $request->remember)) {
+        $kredensial['is_active'] = true;
+
+        if (Auth::attempt($kredensial, $request->boolean('remember'))) {
             $request->session()->regenerate();
             return $this->arahkanBerdasarkanRole(Auth::user()->role);
         }

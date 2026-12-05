@@ -64,17 +64,29 @@ class AdminController extends Controller
         $d = $r->validate([
             'nama' => 'required',
             'email' => 'required|email|unique:user,email,' . $user->id,
-            'password' => 'nullable|min:8',
+            'password' => 'required|min:8',
             'role' => 'required|in:admin,seller,customer',
         ]);
-        abort_if($user->role === 'admin' && $d['role'] !== 'admin' && User::where('role', 'admin')->count() <= 1, 422, 'Admin aktif terakhir tidak boleh kehilangan akses.');
+        abort_if($user->is_active && $user->role === 'admin' && $d['role'] !== 'admin' && User::where('role', 'admin')->where('is_active', true)->count() <= 1, 422, 'Admin aktif terakhir tidak boleh kehilangan akses.');
         abort_if($user->id === auth()->id() && $d['role'] !== 'admin', 422, 'Akun yang sedang digunakan harus tetap menjadi Admin.');
-        if (empty($d['password'])) {
-            unset($d['password']);
-        }
         $user->update($d);
         $this->ensureSellerHasStore($user);
         return redirect()->route('admin.users')->with('ok', 'Pengguna diperbarui.');
+    }
+
+    public function toggleUserStatus(User $user)
+    {
+        if ($user->id === auth()->id()) {
+            return back()->withErrors('Akun yang sedang login tidak boleh dinonaktifkan.');
+        }
+
+        if ($user->is_active && $user->role === 'admin' && User::where('role', 'admin')->where('is_active', true)->count() <= 1) {
+            return back()->withErrors('Admin aktif terakhir tidak boleh dinonaktifkan.');
+        }
+
+        $user->update(['is_active' => !$user->is_active]);
+
+        return back()->with('ok', 'Akun ' . ($user->is_active ? 'diaktifkan.' : 'dinonaktifkan.'));
     }
 
     private function ensureSellerHasStore(User $user): void
@@ -92,7 +104,7 @@ class AdminController extends Controller
             return back()->withErrors('Akun admin yang sedang login tidak boleh dihapus.');
         }
 
-        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
+        if ($user->is_active && $user->role === 'admin' && User::where('role', 'admin')->where('is_active', true)->count() <= 1) {
             return back()->withErrors('Admin aktif terakhir tidak boleh dihapus.');
         }
 

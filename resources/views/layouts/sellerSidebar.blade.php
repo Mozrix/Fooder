@@ -198,6 +198,24 @@
             }, 3000);
         });
 
+        (function () {
+            const sideNav = document.querySelector('.Sidebar .side-nav');
+            if (!sideNav) return;
+            const storageKey = 'seller_sidenav_scroll';
+            const saved = sessionStorage.getItem(storageKey);
+            if (saved !== null) {
+                sideNav.scrollTop = parseInt(saved, 10) || 0;
+            }
+            sideNav.addEventListener('scroll', function () {
+                sessionStorage.setItem(storageKey, String(sideNav.scrollTop));
+            }, { passive: true });
+            sideNav.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    sessionStorage.setItem(storageKey, String(sideNav.scrollTop));
+                });
+            });
+        })();
+
         document.querySelectorAll('.side-nav-group-toggle').forEach(function (toggle) {
             toggle.addEventListener('click', function () {
                 const expanded = toggle.getAttribute('aria-expanded') === 'true';

@@ -2,12 +2,20 @@
 
 @section('content')
 @php($isUser = ($type === 'users'))
-<div class="card" style="max-width: 600px;">
+<div class="card">
     <h2 style="margin-top:0; margin-bottom:20px; font-size:18px;">
         {{ $item->exists ? 'Edit '.$title : 'Tambah '.$title }}
     </h2>
 
-    <form method="post" action="{{ $item->exists ? route('admin.'.$type.'.update', $item) : route('admin.'.$type.'.store') }}">
+    <form method="post"
+          action="{{ $item->exists ? route('admin.'.$type.'.update', $item) : route('admin.'.$type.'.store') }}"
+          @if($item->exists)
+              class="js-confirm-action"
+              data-confirm-title="Simpan Perubahan"
+              data-confirm-message="Apakah Anda yakin ingin menyimpan perubahan {{ $isUser ? 'akun ' . $item->nama : 'kategori ' . $item->nama_kategori }}?"
+              data-confirm-btn="Ya, Simpan"
+              data-confirm-variant="primary"
+          @endif>
         @csrf
         @if($item->exists)
             @method('PUT')
@@ -25,10 +33,8 @@
             </div>
 
             <div style="margin-bottom:14px;">
-                <label style="font-weight:600; display:block; margin-bottom:6px;">
-                    Password {!! $item->exists ? '<small style="color:var(--m); font-weight:normal;">(Kosongkan jika tidak ingin mengubah password)</small>' : '' !!}
-                </label>
-                <input class="input" style="width:100%; box-sizing:border-box;" name="password" type="password" placeholder="Minimal 8 karakter" {{ $item->exists ? '' : 'required' }}>
+                <label style="font-weight:600; display:block; margin-bottom:6px;">Password</label>
+                <input class="input" style="width:100%; box-sizing:border-box;" name="password" type="password" minlength="8" placeholder="Minimal 8 karakter" required>
             </div>
 
             <div style="margin-bottom:20px;">
