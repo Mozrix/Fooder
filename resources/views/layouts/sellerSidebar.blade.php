@@ -131,10 +131,17 @@
             <header class="topbar">
                 <div class="topbar-left">
                     <span class="topbar-merchant-title">Mitra Merchant</span>
-                    <span class="badge-store-open">
-                        <span class="status-dot-green" style="width:7px; height:7px;"></span>
-                        <span>Toko Sedang Buka</span>
-                    </span>
+                    @if(auth()->user()?->is_active)
+                        <span class="badge-store-open">
+                            <span class="status-dot-green" style="width:7px; height:7px;"></span>
+                            <span>Toko Sedang Buka</span>
+                        </span>
+                    @else
+                        <span style="background:#fee2e2; color:#dc2626; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:6px; border:1px solid #fecaca;">
+                            <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                            <span>Akun Dinonaktifkan</span>
+                        </span>
+                    @endif
                 </div>
 
                 <div class="topbar-right">
@@ -150,13 +157,24 @@
                             <span class="user-store-name">
                                 {{ auth()->user()?->toko?->nama_toko ?? auth()->user()?->nama ?? 'Toko Seller' }}
                             </span>
-                            <span class="user-role-tag">SELLER</span>
+                            <div style="display:flex; align-items:center; gap:5px; margin-top:2px;">
+                                <span class="user-role-tag" style="margin-top:0;">SELLER</span>
+                                @if(!auth()->user()?->is_active)
+                                    <span class="user-role-tag" style="margin-top:0; background:#fee2e2; color:#b91c1c;">NONAKTIF</span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
             </header>
 
             <main class="MainContent @yield('main_class')">
+                @if(!auth()->user()?->is_active)
+                    <div role="alert" style="margin:16px 24px 0; padding:13px 18px; border-radius:12px; background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; font-size:13px; font-weight:600; display:flex; align-items:center; gap:10px;">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                        <span>Akun Anda sedang dinonaktifkan oleh admin. Anda hanya dapat melihat data (tidak bisa tambah, ubah, atau hapus), dan toko serta menu Anda disembunyikan dari pelanggan.</span>
+                    </div>
+                @endif
                 @if(session('ok'))
                     <div class="flash" role="status" aria-live="polite">
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>

@@ -52,11 +52,20 @@ class UserController extends Controller
             'password' => 'required',
         ]);
 
-        $kredensial['is_active'] = true;
-
         if (Auth::attempt($kredensial, $request->boolean('remember'))) {
+            $user = Auth::user();
+            if ($user->role !== 'seller' && !$user->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akun Anda sedang dinonaktifkan oleh admin.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
-            return $this->arahkanBerdasarkanRole(Auth::user()->role);
+            return $this->arahkanBerdasarkanRole($user->role);
         }
 
         return back()->withErrors([
@@ -87,12 +96,13 @@ class UserController extends Controller
 
     public function berandaCustomer()
     {
-        $kategori = Kategori::whereHas('produk', fn ($query) => $query->where('in_stock', true)->where('stok', '>', 0))
-            ->withCount(['produk' => fn ($query) => $query->where('in_stock', true)->where('stok', '>', 0)])
+        $kategori = Kategori::whereHas('produk', fn ($query) => $query->activeSeller()->where('in_stock', true)->where('stok', '>', 0))
+            ->withCount(['produk' => fn ($query) => $query->activeSeller()->where('in_stock', true)->where('stok', '>', 0)])
             ->orderBy('nama_kategori')
             ->get();
 
         $produk = Produk::with(['toko', 'kategori'])
+            ->activeSeller()
             ->where('in_stock', true)
             ->where('stok', '>', 0)
             ->orderByDesc('created_at')
@@ -105,6 +115,7 @@ class UserController extends Controller
                 ->where('stok', '>', 0)
                 ->orderBy('nama_produk')
                 ->take(3)])
+            ->activeSeller()
             ->whereHas('produk', fn ($query) => $query->where('in_stock', true)->where('stok', '>', 0))
             ->orderBy('nama_toko')
             ->take(6)

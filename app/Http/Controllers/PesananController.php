@@ -31,6 +31,7 @@ class PesananController extends Controller
     public function menu(Request $request)
     {
         $query = Produk::with(['toko', 'kategori'])
+            ->activeSeller()
             ->where('in_stock', true)
             ->where('stok', '>', 0)
             ->orderBy('nama_produk');
@@ -60,6 +61,7 @@ class PesananController extends Controller
                 ->where('in_stock', true)
                 ->where('stok', '>', 0)
                 ->orderBy('nama_produk')])
+            ->activeSeller()
             ->findOrFail($toko);
 
         return view('customer.toko.show', compact('toko'));
@@ -68,6 +70,7 @@ class PesananController extends Controller
     public function detailMenu(string $produk)
     {
         $produk = Produk::with(['toko', 'kategori'])
+            ->activeSeller()
             ->where('in_stock', true)
             ->where('stok', '>', 0)
             ->findOrFail($produk);
@@ -83,7 +86,11 @@ class PesananController extends Controller
             'produk_id' => 'required|integer|exists:produk,id',
             'jumlah' => 'required|integer|min:1',
         ]);
-        $produk = Produk::findOrFail($validated['produk_id']);
+        $produk = Produk::activeSeller()->find($validated['produk_id']);
+
+        if (!$produk) {
+            return back()->withErrors(['cart' => 'Produk sedang tidak tersedia.']);
+        }
 
         if (!$produk->in_stock || $validated['jumlah'] > $produk->stok) {
             return back()->withErrors(['cart' => 'Jumlah yang dipilih melebihi stok yang tersedia.']);
@@ -205,9 +212,9 @@ class PesananController extends Controller
         $tokoId = $request->toko_id;
         $tipe   = $request->input('tipe_pesanan', 'online');
 
-        $toko = Toko::find($tokoId);
+        $toko = Toko::activeSeller()->find($tokoId);
         if (!$toko) {
-            return back()->withErrors(['toko_id' => 'Toko tidak ditemukan.'])->withInput();
+            return back()->withErrors(['toko_id' => 'Toko sedang tidak tersedia.'])->withInput();
         }
 
         $items      = [];
