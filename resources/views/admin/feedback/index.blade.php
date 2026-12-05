@@ -47,7 +47,6 @@
                         <th style="width:40px;">NO</th>
                         <th>PENGIRIM</th>
                         <th>EMAIL</th>
-                        <th>SUBJEK</th>
                         <th>TANGGAL</th>
                         <th>STATUS</th>
                         <th style="text-align:center;">AKSI</th>
@@ -59,9 +58,6 @@
                             <td>{{ $feedbacks->firstItem() + $i }}</td>
                             <td style="font-weight:600;">{{ $fb->user?->nama ?? '-' }}</td>
                             <td style="color:#64748b;">{{ $fb->user?->email ?? '-' }}</td>
-                            <td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                                {{ $fb->subjek }}
-                            </td>
                             <td style="white-space:nowrap;color:#64748b;font-size:13px;">
                                 {{ $fb->created_at->format('d M Y, H:i') }}
                             </td>
@@ -91,7 +87,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" style="text-align:center;padding:40px 16px;color:#94a3b8;">
+                            <td colspan="6" style="text-align:center;padding:40px 16px;color:#94a3b8;">
                                 <i class="fa-regular fa-comments" style="font-size:28px;display:block;margin-bottom:10px;"></i>
                                 Belum ada feedback masuk.
                             </td>
@@ -102,8 +98,8 @@
         </div>
 
         @if($feedbacks->hasPages())
-            <div style="padding:14px 20px;border-top:1px solid #eef2f6;display:flex;justify-content:flex-end;">
-                {{ $feedbacks->links() }}
+            <div style="padding:14px 20px;border-top:1px solid #eef2f6;">
+                {{ $feedbacks->links('admin.partials.pagination') }}
             </div>
         @endif
     </div>

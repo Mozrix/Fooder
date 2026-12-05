@@ -64,5 +64,10 @@ class DatabaseSeeder extends Seeder
                 $data
             );
         }
+
+        $this->call([
+            DummyMarketplaceSeeder::class,
+            DummyMonitoringSeeder::class,
+        ]);
     }
 }

@@ -195,14 +195,10 @@
         @elseif($type === 'stock-history')
             <thead>
                 <tr>
-                    <th>No</th>
-                    <th>Menu Produk</th>
-                    <th>Toko</th>
-                    <th>Pengubah</th>
-                    <th>Tipe Perubahan</th>
-                    <th>Stok Sebelum</th>
-                    <th>Perubahan</th>
-                    <th>Stok Setelah</th>
+                    <th style="width:44px;">No</th>
+                    <th>Produk &amp; Toko</th>
+                    <th>Tipe</th>
+                    <th>Mutasi Stok</th>
                     <th>Keterangan</th>
                     <th>Tanggal</th>
                 </tr>
@@ -211,20 +207,30 @@
                 @forelse($items as $i => $st)
                     <tr>
                         <td>{{ $items->firstItem() + $i }}</td>
-                        <td style="font-weight:600;">{{ $st->produk->nama_produk ?? '-' }}</td>
-                        <td>{{ $st->produk->toko->nama_toko ?? '-' }}</td>
-                        <td>{{ $st->user->nama ?? '-' }}</td>
-                        <td><span class="badge" style="background:#f1f5f9; color:#475569; text-transform:uppercase; font-size:11px;">{{ $st->tipe }}</span></td>
-                        <td>{{ $st->jumlah_sebelum }}</td>
-                        <td style="font-weight:700; color: {{ $st->jumlah_perubahan >= 0 ? '#15803d' : '#b91c1c' }};">
-                            {{ $st->jumlah_perubahan > 0 ? '+'.$st->jumlah_perubahan : $st->jumlah_perubahan }}
+                        <td>
+                            <div style="font-weight:600; color:#0f172a;">{{ $st->produk->nama_produk ?? '-' }}</div>
+                            <div style="font-size:12px; color:#64748b; margin-top:2px;">{{ $st->produk->toko->nama_toko ?? '-' }}</div>
                         </td>
-                        <td style="font-weight:600;">{{ $st->jumlah_setelah }}</td>
-                        <td>{{ $st->keterangan ?? '-' }}</td>
-                        <td>{{ $st->created_at?->format('d M Y, H:i') ?? '-' }}</td>
+                        <td>
+                            <span class="badge" style="background:{{ $st->tipe === 'otomatis' ? '#eff6ff; color:#1d4ed8' : '#fff0eb; color:#c2410c' }}; text-transform:uppercase; font-size:11px;">{{ $st->tipe }}</span>
+                            <div style="font-size:12px; color:#64748b; margin-top:4px;">{{ $st->user->nama ?? '-' }}</div>
+                        </td>
+                        <td style="white-space:nowrap;">
+                            <span style="color:#64748b;">{{ $st->jumlah_sebelum }}</span>
+                            <span class="badge" style="margin:0 4px; padding:3px 7px; font-size:11.5px; background:{{ $st->jumlah_perubahan >= 0 ? '#dcfce7; color:#15803d' : '#fee2e2; color:#b91c1c' }};">
+                                {{ $st->jumlah_perubahan >= 0 ? '+ ' . $st->jumlah_perubahan : '- ' . abs($st->jumlah_perubahan) }}
+                            </span>
+                            <span style="color:#94a3b8; margin-right:4px;">=</span>
+                            <strong style="color:#0f172a;">{{ $st->jumlah_setelah }}</strong>
+                        </td>
+                        <td style="max-width:220px; font-size:13px;">{{ $st->keterangan ?? '-' }}</td>
+                        <td style="white-space:nowrap; font-size:12.5px; color:#64748b;">
+                            <div>{{ $st->created_at?->format('d M Y') ?? '-' }}</div>
+                            <div>{{ $st->created_at?->format('H:i') ?? '' }}</div>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="10" style="text-align:center; padding:30px; color:var(--m);">Belum ada riwayat mutasi stok.</td></tr>
+                    <tr><td colspan="6" style="text-align:center; padding:30px; color:var(--m);">Belum ada riwayat mutasi stok.</td></tr>
                 @endforelse
             </tbody>
         @endif
@@ -232,7 +238,7 @@
     </div>
 
     <div style="margin-top:20px;">
-        {{ $items->links() }}
+        {{ $items->links('admin.partials.pagination') }}
     </div>
 </div>
 @endsection

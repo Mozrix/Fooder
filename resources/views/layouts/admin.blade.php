@@ -238,6 +238,154 @@
             justify-content: center;
             height: 40px;
         }
+        .action-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .action-dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .action-dropdown-toggle:hover,
+        .action-dropdown.open .action-dropdown-toggle {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: var(--primary);
+        }
+        .action-dropdown-menu {
+            position: fixed;
+            min-width: 168px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+            z-index: 950;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+        }
+        .action-dropdown-menu.open {
+            display: flex;
+        }
+        .action-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 8px 10px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--text-body);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            box-sizing: border-box;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+        .action-dropdown-item i {
+            width: 15px;
+            text-align: center;
+            font-size: 12.5px;
+        }
+        .action-dropdown-item:hover {
+            background: #f8fafc;
+            color: var(--text-main);
+        }
+        .action-dropdown-item.is-warning {
+            color: #b45309;
+        }
+        .action-dropdown-item.is-warning:hover {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .action-dropdown-item.is-success {
+            color: #15803d;
+        }
+        .action-dropdown-item.is-success:hover {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .action-dropdown-item.is-danger {
+            color: #dc2626;
+        }
+        .action-dropdown-item.is-danger:hover {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+        nav[aria-label="Pagination Navigation"] svg {
+            width: 16px;
+            height: 16px;
+        }
+        .admin-pagination-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .admin-pagination-info {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .admin-pagination-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .admin-page-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: var(--text-body);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        a.admin-page-btn:hover {
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: var(--primary);
+        }
+        .admin-page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+        .admin-page-btn.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            background: #f8fafc;
+        }
+        .admin-page-ellipsis {
+            padding: 0 6px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
         .Sidebar {
             overflow: hidden;
         }
@@ -432,8 +580,8 @@
 
     <div id="adminConfirmModal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle" aria-hidden="true">
         <div class="admin-modal">
-            <div class="admin-modal-icon">
-                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <div id="adminConfirmIconWrap" class="admin-modal-icon">
+                <i id="adminConfirmIcon" class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
             </div>
             <h3 id="adminConfirmTitle" class="admin-modal-title">Konfirmasi Hapus</h3>
             <p id="adminConfirmMessage" class="admin-modal-message">Apakah Anda yakin ingin menghapus data ini?</p>
@@ -453,6 +601,24 @@
                 }, 220);
             }, 3500);
         });
+
+        (function () {
+            const sideNav = document.querySelector('.Sidebar .side-nav');
+            if (!sideNav) return;
+            const storageKey = 'admin_sidenav_scroll';
+            const saved = sessionStorage.getItem(storageKey);
+            if (saved !== null) {
+                sideNav.scrollTop = parseInt(saved, 10) || 0;
+            }
+            sideNav.addEventListener('scroll', function () {
+                sessionStorage.setItem(storageKey, String(sideNav.scrollTop));
+            }, { passive: true });
+            sideNav.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    sessionStorage.setItem(storageKey, String(sideNav.scrollTop));
+                });
+            });
+        })();
 
         document.querySelectorAll('.side-nav-group-toggle').forEach(function (toggle) {
             toggle.addEventListener('click', function () {
@@ -474,11 +640,20 @@
         (function () {
             const modal = document.getElementById('adminConfirmModal');
             if (!modal) return;
+            const iconWrap = document.getElementById('adminConfirmIconWrap');
+            const iconEl = document.getElementById('adminConfirmIcon');
             const titleEl = document.getElementById('adminConfirmTitle');
             const msgEl = document.getElementById('adminConfirmMessage');
             const cancelBtn = document.getElementById('adminConfirmCancel');
             const submitBtn = document.getElementById('adminConfirmSubmit');
             let pendingForm = null;
+
+            const variants = {
+                danger:  { bg: '#fee2e2', color: '#dc2626', btnBg: '#dc2626', icon: 'fa-solid fa-triangle-exclamation' },
+                warning: { bg: '#fef3c7', color: '#d97706', btnBg: '#d97706', icon: 'fa-solid fa-user-slash' },
+                success: { bg: '#dcfce7', color: '#15803d', btnBg: '#15803d', icon: 'fa-solid fa-circle-check' },
+                primary: { bg: '#fff0eb', color: '#ff642f', btnBg: '#ff642f', icon: 'fa-solid fa-floppy-disk' },
+            };
 
             function closeModal() {
                 modal.classList.remove('open');
@@ -486,12 +661,21 @@
                 pendingForm = null;
             }
 
-            document.querySelectorAll('form.js-confirm-delete').forEach(function (form) {
+            document.querySelectorAll('form.js-confirm-delete, form.js-confirm-action').forEach(function (form) {
                 form.addEventListener('submit', function (e) {
                     e.preventDefault();
                     pendingForm = form;
-                    titleEl.textContent = form.dataset.confirmTitle || 'Konfirmasi Hapus';
-                    msgEl.textContent = form.dataset.confirmMessage || 'Apakah Anda yakin ingin menghapus data ini?';
+                    const variantKey = form.dataset.confirmVariant || (form.classList.contains('js-confirm-delete') ? 'danger' : 'primary');
+                    const v = variants[variantKey] || variants.danger;
+
+                    iconWrap.style.background = v.bg;
+                    iconWrap.style.color = v.color;
+                    iconEl.className = v.icon;
+                    submitBtn.style.background = v.btnBg;
+                    submitBtn.textContent = form.dataset.confirmBtn || 'Ya, Lanjutkan';
+
+                    titleEl.textContent = form.dataset.confirmTitle || 'Konfirmasi';
+                    msgEl.textContent = form.dataset.confirmMessage || 'Apakah Anda yakin ingin melanjutkan aksi ini?';
                     modal.classList.add('open');
                     modal.setAttribute('aria-hidden', 'false');
                 });
@@ -511,6 +695,49 @@
             document.addEventListener('keydown', function (e) {
                 if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
             });
+        })();
+
+        (function () {
+            function closeAllDropdowns() {
+                document.querySelectorAll('.action-dropdown.open').forEach(function (dd) {
+                    dd.classList.remove('open');
+                    const menu = dd.querySelector('.action-dropdown-menu');
+                    const btn = dd.querySelector('.action-dropdown-toggle');
+                    if (menu) menu.classList.remove('open');
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                });
+            }
+
+            document.querySelectorAll('.action-dropdown-toggle').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const dd = btn.closest('.action-dropdown');
+                    const menu = dd.querySelector('.action-dropdown-menu');
+                    const wasOpen = dd.classList.contains('open');
+                    closeAllDropdowns();
+                    if (wasOpen) return;
+
+                    dd.classList.add('open');
+                    menu.classList.add('open');
+                    btn.setAttribute('aria-expanded', 'true');
+
+                    const rect = btn.getBoundingClientRect();
+                    const menuH = menu.offsetHeight;
+                    const menuW = menu.offsetWidth;
+                    const spaceBelow = window.innerHeight - rect.bottom;
+                    const top = spaceBelow < menuH + 12 ? Math.max(8, rect.top - menuH - 6) : rect.bottom + 6;
+                    const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+
+                    menu.style.top = top + 'px';
+                    menu.style.left = left + 'px';
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.action-dropdown')) closeAllDropdowns();
+            });
+            window.addEventListener('scroll', closeAllDropdowns, true);
+            window.addEventListener('resize', closeAllDropdowns);
         })();
     </script>
 </body>

@@ -18,6 +18,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('users', [AdminController::class, 'userStore'])->name('users.store');
     Route::get('users/{user}/edit', [AdminController::class, 'userEdit'])->name('users.edit');
     Route::put('users/{user}', [AdminController::class, 'userUpdate'])->name('users.update');
+    Route::patch('users/{user}/status', [AdminController::class, 'toggleUserStatus'])->name('users.toggle-status');
     Route::delete('users/{user}', [AdminController::class, 'userDestroy'])->name('users.destroy');
     Route::get('categories', [AdminController::class, 'categories'])->name('categories');
     Route::get('categories/create', [AdminController::class, 'categoryCreate'])->name('categories.create');

@@ -31,6 +31,7 @@
                 @if($type === 'users')
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Status</th>
                 @else
                     <th>Jumlah Produk</th>
                 @endif
@@ -52,6 +53,11 @@
                                 {{ $item->role }}
                             </span>
                         </td>
+                        <td>
+                            <span class="badge" style="background: {{ $item->is_active ? '#dcfce7; color:#166534' : '#fee2e2; color:#b91c1c' }}; font-weight:600;">
+                                {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </td>
                     @else
                         <td>
                             <span class="badge" style="background:#f1f5f9; color:#475569;">
@@ -61,21 +67,49 @@
                     @endif
                     <td>{{ $item->created_at?->format('d M Y, H:i') ?? '-' }}</td>
                     <td style="text-align:center; white-space:nowrap;">
-                        <div class="table-actions">
-                            <a href="{{ route('admin.'.$type.'.edit', $item) }}" class="btn-action btn-secondary">Edit</a>
-                            <form style="display:inline; margin:0;" method="post" action="{{ route('admin.'.$type.'.destroy', $item) }}" class="js-confirm-delete"
-                                  data-confirm-title="{{ $type === 'users' ? 'Hapus Akun' : 'Hapus Kategori' }}"
-                                  data-confirm-message="{{ $type === 'users' ? 'Apakah Anda yakin ingin menghapus akun ' . $item->nama . '? Semua data terkait akun ini juga akan ikut terhapus.' : 'Apakah Anda yakin ingin menghapus kategori ' . $item->nama_kategori . '?' }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn-action danger">Hapus</button>
-                            </form>
+                        <div class="action-dropdown">
+                            <button type="button" class="action-dropdown-toggle" aria-expanded="false">
+                                <span>Aksi</span>
+                                <i class="fa-solid fa-chevron-down" style="font-size:10px;" aria-hidden="true"></i>
+                            </button>
+                            <div class="action-dropdown-menu" role="menu">
+                                <a href="{{ route('admin.'.$type.'.edit', $item) }}" class="action-dropdown-item" role="menuitem">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                                    <span>Edit</span>
+                                </a>
+                                @if($type === 'users')
+                                    <form style="margin:0;" method="post" action="{{ route('admin.users.toggle-status', $item) }}" class="js-confirm-action"
+                                          data-confirm-title="{{ $item->is_active ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}"
+                                          data-confirm-message="{{ $item->is_active ? 'Apakah Anda yakin ingin menonaktifkan akun ' . $item->nama . '? Akun tidak dapat login selama nonaktif.' : 'Apakah Anda yakin ingin mengaktifkan kembali akun ' . $item->nama . '?' }}"
+                                          data-confirm-btn="{{ $item->is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}"
+                                          data-confirm-variant="{{ $item->is_active ? 'warning' : 'success' }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="action-dropdown-item {{ $item->is_active ? 'is-warning' : 'is-success' }}" role="menuitem">
+                                            <i class="fa-solid {{ $item->is_active ? 'fa-user-slash' : 'fa-user-check' }}" aria-hidden="true"></i>
+                                            <span>{{ $item->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</span>
+                                        </button>
+                                    </form>
+                                @endif
+                                <form style="margin:0;" method="post" action="{{ route('admin.'.$type.'.destroy', $item) }}" class="js-confirm-delete"
+                                      data-confirm-title="{{ $type === 'users' ? 'Hapus Akun' : 'Hapus Kategori' }}"
+                                      data-confirm-message="{{ $type === 'users' ? 'Apakah Anda yakin ingin menghapus akun ' . $item->nama . '? Semua data terkait akun ini juga akan ikut terhapus.' : 'Apakah Anda yakin ingin menghapus kategori ' . $item->nama_kategori . '?' }}"
+                                      data-confirm-btn="Ya, Hapus"
+                                      data-confirm-variant="danger">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="action-dropdown-item is-danger" role="menuitem">
+                                        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                                        <span>Hapus</span>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" style="text-align:center; padding:30px; color:var(--m);">
+                    <td colspan="{{ $type === 'users' ? 7 : 5 }}" style="text-align:center; padding:30px; color:var(--m);">
                         Tidak ada data ditemukan.
                     </td>
                 </tr>
@@ -85,7 +119,7 @@
     </div>
 
     <div style="margin-top:20px;">
-        {{ $items->links() }}
+        {{ $items->links('admin.partials.pagination') }}
     </div>
 </div>
 @endsection

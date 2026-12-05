@@ -13,9 +13,14 @@ class SellerMiddleware
             return redirect()->guest(route('login'));
         }
 
-        abort_unless($request->user()->role === 'seller', 403);
+        abort_unless($request->user()->is_active && $request->user()->role === 'seller', 403);
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+
+        return $response;
     }
 }
 

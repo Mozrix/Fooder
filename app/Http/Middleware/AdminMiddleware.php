@@ -9,7 +9,13 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next)
     {
         if (!$request->user()) return redirect()->guest(route('login'));
-        abort_unless($request->user()->role === 'admin', 403);
-        return $next($request);
+        abort_unless($request->user()->is_active && $request->user()->role === 'admin', 403);
+
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', '0');
+
+        return $response;
     }
 }
