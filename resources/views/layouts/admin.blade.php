@@ -420,6 +420,39 @@
         @media (max-width: 900px) {
             .grid { grid-template-columns: 1fr; }
         }
+        @media (max-width: 768px) {
+            .admin-orange-container {
+                padding: 12px 12px 24px 12px;
+                gap: 14px;
+            }
+            .card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+            .dashboard-header-card {
+                padding: 16px !important;
+            }
+            .dashboard-header-title {
+                font-size: 19px !important;
+            }
+            .card form[method="get"] {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            .card form[method="get"] .input {
+                min-width: 0 !important;
+                flex: 1 1 160px;
+            }
+            .table th,
+            .table td {
+                padding: 10px 12px;
+                font-size: 12.5px;
+            }
+            .admin-pagination-footer {
+                justify-content: center;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -532,9 +565,14 @@
             </div>
         </aside>
 
+        <div class="sidebar-backdrop" aria-hidden="true"></div>
+
         <div class="MainWrapper">
             <header class="topbar">
                 <div class="topbar-left">
+                    <button type="button" class="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
                     <span class="topbar-merchant-title">Panel Administrator</span>
                 </div>
 
@@ -636,6 +674,37 @@
                 topbar.classList.toggle('scrolled', window.scrollY > 10);
             }, { passive: true });
         }
+
+        (function () {
+            const sidebar = document.querySelector('.Sidebar');
+            const backdrop = document.querySelector('.sidebar-backdrop');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            if (!sidebar || !backdrop || !toggle) return;
+
+            function setOpen(open) {
+                sidebar.classList.toggle('mobile-open', open);
+                backdrop.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+                document.body.style.overflow = open ? 'hidden' : '';
+            }
+
+            toggle.addEventListener('click', function () {
+                setOpen(!sidebar.classList.contains('mobile-open'));
+            });
+            backdrop.addEventListener('click', function () {
+                setOpen(false);
+            });
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (window.innerWidth <= 768) setOpen(false);
+                });
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768 && sidebar.classList.contains('mobile-open')) {
+                    setOpen(false);
+                }
+            });
+        })();
 
         (function () {
             const modal = document.getElementById('adminConfirmModal');
