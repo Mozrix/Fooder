@@ -127,9 +127,14 @@
             </div>
         </aside>
 
+        <div class="sidebar-backdrop" aria-hidden="true"></div>
+
         <div class="MainWrapper">
             <header class="topbar">
                 <div class="topbar-left">
+                    <button type="button" class="mobile-menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                    </button>
                     <span class="topbar-merchant-title">Mitra Merchant</span>
                     @if(auth()->user()?->is_active)
                         <span class="badge-store-open">
@@ -250,6 +255,37 @@
                 topbar.classList.toggle('scrolled', window.scrollY > 10);
             }, { passive: true });
         }
+
+        (function () {
+            const sidebar = document.querySelector('.Sidebar');
+            const backdrop = document.querySelector('.sidebar-backdrop');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            if (!sidebar || !backdrop || !toggle) return;
+
+            function setOpen(open) {
+                sidebar.classList.toggle('mobile-open', open);
+                backdrop.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', String(open));
+                document.body.style.overflow = open ? 'hidden' : '';
+            }
+
+            toggle.addEventListener('click', function () {
+                setOpen(!sidebar.classList.contains('mobile-open'));
+            });
+            backdrop.addEventListener('click', function () {
+                setOpen(false);
+            });
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    if (window.innerWidth <= 768) setOpen(false);
+                });
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 768 && sidebar.classList.contains('mobile-open')) {
+                    setOpen(false);
+                }
+            });
+        })();
     </script>
 </body>
 </html>
