@@ -1517,6 +1517,14 @@ body.marketplace-page {
         font-size: 13px;
     }
 
+    .market-hero .market-button {
+        margin: 0 8px 8px 0;
+    }
+
+    .market-hero .market-login-cta {
+        margin-left: 0;
+    }
+
     .market-hero-art {
         min-height: 205px;
     }
@@ -1645,7 +1653,7 @@ body.marketplace-page {
     .market-hero {
         grid-template-columns: 1fr;
         min-height: auto;
-        padding: 25px 21px 19px;
+        padding: 24px 18px 22px;
     }
 
     .market-hero-art {
@@ -1653,8 +1661,9 @@ body.marketplace-page {
         top: 0;
         right: 0;
         bottom: 0;
-        width: 60%;
-        opacity: .48;
+        width: 55%;
+        opacity: .24;
+        pointer-events: none;
     }
 
     .market-hero-note,
@@ -1663,15 +1672,26 @@ body.marketplace-page {
     }
 
     .market-hero-copy {
-        max-width: 290px;
+        max-width: 100%;
     }
 
     .market-hero h1 {
-        font-size: 30px;
+        font-size: 27px;
+        margin: 14px 0 10px;
     }
 
     .market-hero p {
-        max-width: 265px;
+        max-width: 100%;
+        margin-bottom: 18px;
+    }
+
+    .market-hero .market-button {
+        width: 100%;
+        margin: 0;
+    }
+
+    .market-hero .market-button + .market-button {
+        margin-top: 10px;
     }
 
     .market-section-heading {
