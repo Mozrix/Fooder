@@ -203,7 +203,7 @@
                                 @elseif($st === 'siap diambil')
                                     <form method="post" action="{{ route('seller.pesanan.updateStatus', $item->id) }}" style="display:inline;">
                                         @csrf
-                                        @method('PATCH')                                        git log --oneline --raw -- Fooder Fooder-cleanup
+                                        @method('PATCH')
                                         <input type="hidden" name="status" value="selesai">
                                         <button type="submit" class="btn-action-handover"><i class="fa-solid fa-check"></i> Selesai</button>
                                     </form>
