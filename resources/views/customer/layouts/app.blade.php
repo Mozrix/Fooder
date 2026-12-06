@@ -55,7 +55,6 @@
         <nav class="market-nav" aria-label="Navigasi utama">
             <div class="market-nav-inner">
                 <a class="{{ request()->routeIs('customer.home') ? 'active' : '' }}" href="{{ route('customer.home') }}">Beranda</a>
-                <a href="{{ route('customer.home') }}#toko">Toko &amp; Kantin</a>
                 <a class="{{ request()->routeIs('customer.menu.*') ? 'active' : '' }}" href="{{ route('customer.menu.index') }}">Menu Pilihan</a>
                 @auth
                     @if (auth()->user()->role === 'customer')
