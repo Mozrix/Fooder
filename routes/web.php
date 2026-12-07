@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{AdminController, AdminFeedbackController, CustomerFeedbackController, PesananController, UserController,};
-use App\Http\Controllers\Seller\{TokoController, DashboardController, ProdukController, StokController, RiwayatController, LaporanController, PesananController  as SellerPesananController};
+use App\Http\Controllers\Seller\{TokoController, DashboardController, ProdukController, StokController, RiwayatController, LaporanController, PesananController  as SellerPesananController, BuktiQrController, QrController};
 
 Route::get('/register', [UserController::class, 'tampilkanFormDaftar'])->name('register');
 Route::post('/register', [UserController::class, 'prosesDaftar']);
@@ -74,17 +74,23 @@ Route::prefix('seller')->name('seller.')->middleware(['auth', 'seller'])->group(
     Route::put('/produk/{produk}', [ProdukController::class, 'update'])->name('produk.update');
     Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])->name('produk.destroy');
 
-    Route::get('/pesanan', [\App\Http\Controllers\Seller\PesananController::class, 'index'])->name('pesanan');
-    Route::patch('/pesanan/{pesanan}/status', [\App\Http\Controllers\Seller\PesananController::class, 'updateStatus'])->name('pesanan.updateStatus');
+    Route::get('/pesanan', [SellerPesananController::class, 'index'])->name('pesanan');
+    Route::patch('/pesanan/{pesanan}/status', [SellerPesananController::class, 'updateStatus'])->name('pesanan.updateStatus');
 
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
     Route::get('/riwayat/stok', [RiwayatController::class, 'stokIndex'])->name('riwayat.stok.index');
     Route::get('/riwayat/stok/{id}', [RiwayatController::class, 'stok'])->name('riwayat.stok');
+        Route::get('/riwayat/bukti-pembayaran', [BuktiQrController::class, 'index'])->name('riwayat.bukti-pembayaran.index');
 
     Route::get('/toko', [TokoController::class, 'index'])->name('toko');
     Route::get('/toko/edit', [TokoController::class, 'edit'])->name('toko.edit');
     Route::put('/toko', [TokoController::class, 'update'])->name('toko.update');
 
+    Route::get('/qr', [QrController::class, 'index'])->name('qr');
+    Route::put('/qr', [QrController::class, 'update'])->name('qr.update');
+
+    Route::get('/riwayat/bukti-pembayaran', [BuktiQrController::class, 'index'])->name('riwayat.bukti-pembayaran.index');
+
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
-    Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
+    Route::put('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
 });

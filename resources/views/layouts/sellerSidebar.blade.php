@@ -97,6 +97,10 @@
                                 <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
                                 <span>Riwayat Stok</span>
                             </a>
+                            <a class="side-nav-subitem {{ request()->routeIs('seller.riwayat.bukti-pembayaran*') ? 'active' : '' }}" href="{{ route('seller.riwayat.bukti-pembayaran.index') }}" {{ request()->routeIs('seller.riwayat.bukti-pembayaran*') ? 'aria-current=page' : '' }}>
+                                <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+                                <span>Bukti Pembayaran</span>
+                            </a>
                         </div>
                     </div>
 
@@ -111,6 +115,12 @@
                         <div class="side-nav-content">
                             <span class="side-nav-icon"><i class="fa-solid fa-store"></i></span>
                             <span>Profile Toko</span>
+                        </div>
+                    </a>
+                    <a class="{{ request()->routeIs('seller.qr*') ? 'active' : '' }}" href="{{ route('seller.qr') }}">
+                        <div class="side-nav-content">
+                            <span class="side-nav-icon"><i class="fa-solid fa-qrcode"></i></span>
+                            <span>Upload QR</span>
                         </div>
                     </a>
                 </nav>

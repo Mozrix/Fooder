@@ -370,7 +370,7 @@ class PesananController extends Controller
 
                 $pesanan->pembayaran->update([
                     'metode_pembayaran' => 'qris',
-                    'status'            => 'paid',
+                    'status'            => 'pending',
                 ]);
 
                 if ($hanyaMakananRingan) {
@@ -379,7 +379,7 @@ class PesananController extends Controller
 
                 if (!$pesanan->antrian) {
                     $lastQueue = Antrian::whereHas('pesanan', function ($q) use ($pesanan) {
-                        $q->where('toko_id', $pesanan->toko_id)
+                        $q->where('toko_id', $pesanan->toko_id) 
                           ->whereDate('created_at', today());
                     })->max('nomor_antrian');
 
