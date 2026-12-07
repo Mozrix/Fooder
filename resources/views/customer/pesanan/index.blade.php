@@ -1,14 +1,8 @@
 @extends('customer.layouts.app')
 
-@section('title', '')
+@section('title', 'Pesanan Saya')
 
 @section('content')
-    @if (session('success'))
-        <div class="cust-flash">
-            {{ session('success') }}
-        </div>
-    @endif
-
     @if ($pesanan->isEmpty())
         <p class="cust-muted">Belum ada pesanan.</p>
     @else

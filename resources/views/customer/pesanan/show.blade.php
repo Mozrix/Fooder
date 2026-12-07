@@ -54,9 +54,16 @@
                         </span>
 
                         @if ($statusBayar === 'pending' && $pesanan->status !== 'dibatalkan')
-                            <a href="{{ route('customer.pesanan.pembayaran', $pesanan->id) }}" class="market-button market-button-small" style="margin-left: 0.5rem;">
-                                Lanjutkan Pembayaran QRIS
-                            </a>
+                            @if ($pesanan->bukti_pembayaran)
+                                <span class="cust-badge cust-badge-blue" style="margin-left: 0.5rem;">Bukti Terkirim</span>
+                                <a href="{{ route('customer.pesanan.pembayaran', $pesanan->id) }}" class="market-button market-button-small market-button-outline" style="margin-left: 0.5rem;">
+                                    Ubah Bukti
+                                </a>
+                            @else
+                                <a href="{{ route('customer.pesanan.pembayaran', $pesanan->id) }}" class="market-button market-button-small" style="margin-left: 0.5rem;">
+                                    Upload Bukti Pembayaran QRIS
+                                </a>
+                            @endif
                         @elseif ($statusBayar === 'paid')
                             <a href="{{ route('customer.pesanan.struk', $pesanan->id) }}" class="market-button market-button-small" style="margin-left: 0.5rem;">
                                 <i class="fa-solid fa-receipt"></i> Lihat / Simpan Struk (PDF)
@@ -64,6 +71,16 @@
                         @endif
                     </td>
                 </tr>
+                @if ($pesanan->bukti_pembayaran)
+                    <tr>
+                        <th>Bukti Pembayaran</th>
+                        <td>
+                            <a href="{{ str_starts_with($pesanan->bukti_pembayaran, 'http') ? $pesanan->bukti_pembayaran : asset('storage/' . $pesanan->bukti_pembayaran) }}" target="_blank" rel="noopener">
+                                <img src="{{ str_starts_with($pesanan->bukti_pembayaran, 'http') ? $pesanan->bukti_pembayaran : asset('storage/' . $pesanan->bukti_pembayaran) }}" alt="Bukti Pembayaran" style="max-width: 180px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                            </a>
+                        </td>
+                    </tr>
+                @endif
                 @if ($pesanan->antrian)
                     <tr>
                         <th>Nomor Antrian</th>

@@ -10,6 +10,7 @@ use App\Models\Pembayaran;
 use App\Models\Pesanan;
 use App\Models\Produk;
 use App\Models\Toko;
+use Cloudinary\Cloudinary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -319,9 +320,9 @@ class PesananController extends Controller
     }
 
     /**
-     * Memproses tombol "Bayar" pada simulasi QRIS (status -> paid).
+     * Memproses upload bukti pembayaran QRIS oleh customer (pembayaran tetap pending hingga dikonfirmasi seller).
      */
-    public function prosesBayar(string $id)
+    public function prosesBayar(Request $request, string $id)
     {
         $this->authorizeCustomer();
 
@@ -335,51 +336,77 @@ class PesananController extends Controller
                 ->withErrors(['pembayaran' => 'Status pembayaran pesanan ini sudah diproses sebelumnya.']);
         }
 
+        $fileKey = $request->hasFile('bukti_pembayaran') ? 'bukti_pembayaran' : 'gambar';
+        $request->validate([
+            $fileKey => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            $fileKey . '.required' => 'Silakan unggah gambar bukti pembayaran terlebih dahulu.',
+            $fileKey . '.image'    => 'Bukti pembayaran harus berupa file gambar.',
+        ]);
+
+        $cloudinaryUrl = $_ENV['CLOUDINARY_URL'] ?? $_SERVER['CLOUDINARY_URL'] ?? env('CLOUDINARY_URL');
+        $cloudinary = new Cloudinary($cloudinaryUrl);
+
+        $upload = $cloudinary->uploadApi()->upload(
+            $request->file($fileKey)->getRealPath(),
+            [
+                'folder' => 'fooder/bukti_pembayaran',
+            ]
+        );
+
+        $buktiUrl = $upload['secure_url'];
+
         try {
             $hanyaMakananRingan = $pesanan->detailPesanan->isNotEmpty()
                 && $pesanan->detailPesanan->every(
                     fn ($detail) => $detail->produk?->tipe === 'makanan ringan'
                 );
 
-            DB::transaction(function () use ($pesanan, $hanyaMakananRingan) {
-                foreach ($pesanan->detailPesanan as $detail) {
-                    $produk = Produk::lockForUpdate()->find($detail->produk_id);
+            $sudahKurangiStok = !empty($pesanan->bukti_pembayaran);
 
-                    if (!$produk || !$produk->in_stock || $produk->stok < $detail->jumlah) {
-                        throw new \RuntimeException('Stok "' . ($produk->nama_produk ?? 'produk') . '" sudah habis atau tidak mencukupi.');
+            DB::transaction(function () use ($pesanan, $hanyaMakananRingan, $buktiUrl, $sudahKurangiStok) {
+                if (!$sudahKurangiStok) {
+                    foreach ($pesanan->detailPesanan as $detail) {
+                        $produk = Produk::lockForUpdate()->find($detail->produk_id);
+
+                        if (!$produk || !$produk->in_stock || $produk->stok < $detail->jumlah) {
+                            throw new \RuntimeException('Stok "' . ($produk->nama_produk ?? 'produk') . '" sudah habis atau tidak mencukupi.');
+                        }
+
+                        $stokSebelum = (int) $produk->stok;
+                        $stokSetelah = $stokSebelum - (int) $detail->jumlah;
+
+                        $produk->update([
+                            'stok'     => $stokSetelah,
+                            'in_stock' => $stokSetelah > 0,
+                        ]);
+
+                        HistoriStok::create([
+                            'produk_id'        => $produk->id,
+                            'user_id'          => auth()->id(),
+                            'tipe'             => 'otomatis',
+                            'jumlah_sebelum'   => $stokSebelum,
+                            'jumlah_perubahan' => -$detail->jumlah,
+                            'jumlah_setelah'   => $stokSetelah,
+                            'keterangan'       => 'Pesanan QRIS #' . $pesanan->kode_pesanan,
+                        ]);
                     }
-
-                    $stokSebelum = (int) $produk->stok;
-                    $stokSetelah = $stokSebelum - (int) $detail->jumlah;
-
-                    $produk->update([
-                        'stok'     => $stokSetelah,
-                        'in_stock' => $stokSetelah > 0,
-                    ]);
-
-                    HistoriStok::create([
-                        'produk_id'        => $produk->id,
-                        'user_id'          => auth()->id(),
-                        'tipe'             => 'otomatis',
-                        'jumlah_sebelum'   => $stokSebelum,
-                        'jumlah_perubahan' => -$detail->jumlah,
-                        'jumlah_setelah'   => $stokSetelah,
-                        'keterangan'       => 'Pesanan QRIS #' . $pesanan->kode_pesanan,
-                    ]);
                 }
+
+                $pesananUpdate = ['bukti_pembayaran' => $buktiUrl];
+                if ($hanyaMakananRingan) {
+                    $pesananUpdate['status'] = 'siap diambil';
+                }
+                $pesanan->update($pesananUpdate);
 
                 $pesanan->pembayaran->update([
                     'metode_pembayaran' => 'qris',
                     'status'            => 'pending',
                 ]);
 
-                if ($hanyaMakananRingan) {
-                    $pesanan->update(['status' => 'siap diambil']);
-                }
-
                 if (!$pesanan->antrian) {
                     $lastQueue = Antrian::whereHas('pesanan', function ($q) use ($pesanan) {
-                        $q->where('toko_id', $pesanan->toko_id) 
+                        $q->where('toko_id', $pesanan->toko_id)
                           ->whereDate('created_at', today());
                     })->max('nomor_antrian');
 
@@ -397,7 +424,7 @@ class PesananController extends Controller
         }
 
         return redirect()->route('customer.pesanan.show', $pesanan->id)
-            ->with('success', 'Pembayaran berhasil! Pesanan telah diteruskan ke penjual.');
+            ->with('success', 'Bukti pembayaran berhasil dikirim. Menunggu konfirmasi penjual.');
     }
 
     /**

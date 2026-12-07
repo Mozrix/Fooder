@@ -80,7 +80,6 @@ Route::prefix('seller')->name('seller.')->middleware(['auth', 'seller'])->group(
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
     Route::get('/riwayat/stok', [RiwayatController::class, 'stokIndex'])->name('riwayat.stok.index');
     Route::get('/riwayat/stok/{id}', [RiwayatController::class, 'stok'])->name('riwayat.stok');
-        Route::get('/riwayat/bukti-pembayaran', [BuktiQrController::class, 'index'])->name('riwayat.bukti-pembayaran.index');
 
     Route::get('/toko', [TokoController::class, 'index'])->name('toko');
     Route::get('/toko/edit', [TokoController::class, 'edit'])->name('toko.edit');
@@ -90,6 +89,9 @@ Route::prefix('seller')->name('seller.')->middleware(['auth', 'seller'])->group(
     Route::put('/qr', [QrController::class, 'update'])->name('qr.update');
 
     Route::get('/riwayat/bukti-pembayaran', [BuktiQrController::class, 'index'])->name('riwayat.bukti-pembayaran.index');
+    Route::get('/riwayat/bukti-pembayaran/{id}', [BuktiQrController::class, 'show'])->name('riwayat.bukti-pembayaran.show');
+    Route::post('/riwayat/bukti-pembayaran/{id}/konfirmasi', [BuktiQrController::class, 'konfirmasi'])->name('pesanan.konfirmasi');
+    Route::post('/riwayat/bukti-pembayaran/{id}/tolak', [BuktiQrController::class, 'tolak'])->name('pesanan.tolak');
 
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::put('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');

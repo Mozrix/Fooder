@@ -17,6 +17,7 @@ class Pesanan extends Model
         'kode_pesanan',
         'tipe_pesanan',
         'status',
+        'bukti_pembayaran',
         'total_harga',
     ];
 
